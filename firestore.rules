@@ -19,6 +19,7 @@ service cloud.firestore {
       allow read: if true; // Public read for browsing available groups
       allow create: if true;
       allow update: if true; // Allow updates since no Firebase Auth
+      allow delete: if true; // Allow deletion for admin scripts
     }
     
     // Assistants collection - read-only public access

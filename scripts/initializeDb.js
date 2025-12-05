@@ -48,7 +48,7 @@ const sampleGroups = [
     name: 'Lagos Explorer Squad',
     region: 'Mainland',
     groupType: 'regular',
-    maxMembers: 20,
+    maxMembers: 16,
     currentMembers: 0,
     tourMates: [],
     createdBy: 'system',
@@ -59,7 +59,7 @@ const sampleGroups = [
     name: 'Weekend Warriors',
     region: 'Island',
     groupType: 'regular',
-    maxMembers: 20,
+    maxMembers: 16,
     currentMembers: 0,
     tourMates: [],
     createdBy: 'system',
@@ -70,7 +70,7 @@ const sampleGroups = [
     name: 'Mainland Adventurers',
     region: 'Mainland',
     groupType: 'regular',
-    maxMembers: 20,
+    maxMembers: 16,
     currentMembers: 0,
     tourMates: [],
     createdBy: 'system',
@@ -87,7 +87,7 @@ const weekendGetawayGroups = [
     groupType: 'weekend-getaway',
     groupNumber: 1,
     month: currentMonth,
-    maxMembers: 20,
+    maxMembers: 16,
     currentMembers: 0, // Start empty
     tourMates: [], // Empty array
     createdBy: 'system',
@@ -100,7 +100,7 @@ const weekendGetawayGroups = [
     groupType: 'weekend-getaway',
     groupNumber: 2,
     month: currentMonth,
-    maxMembers: 20,
+    maxMembers: 16,
     currentMembers: 0, // Start empty
     tourMates: [], // Empty array
     createdBy: 'system',

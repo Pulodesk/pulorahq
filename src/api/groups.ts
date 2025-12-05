@@ -236,7 +236,7 @@ export async function createWeekendGetawayGroup(region: string, createdBy: strin
     const newGroup: NewGroup = {
       name: finalGroupName,
       currentMembers: 1,
-      maxMembers: 20,
+      maxMembers: 16,
       tourMates: [createdBy],
       region: region, // Store the region where the group was created, but it's available to all
       createdBy: createdBy,

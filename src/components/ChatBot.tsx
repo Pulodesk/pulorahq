@@ -922,7 +922,7 @@ const ChatBot = () => {
 
       setTimeout(() => {
         addBotMessage(
-          `🎉 You've created ${groupName}! You're the first member. Once your group reaches 20 members, we'll confirm your trip.`,
+          `🎉 You've created ${groupName}! You're the first member. Once your group reaches 16 members, we'll confirm your trip.`,
         )
 
         // Track group creation
@@ -1279,7 +1279,7 @@ const ChatBot = () => {
               Pulora
             </h1>
           </div>
-          <p className="text-sm sm:text-base text-muted-foreground">Your Travel Assistant - Lagos, Nigeria ✈️</p>
+          <p className="text-sm sm:text-base text-muted-foreground">Explore the World, One Adventure at a Time.</p>
         </div>
 
         {/* Chat Interface */}
