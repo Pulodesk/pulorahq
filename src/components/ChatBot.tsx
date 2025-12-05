@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -55,14 +55,14 @@ interface PlaceOption {
 }
 
 interface GroupOption {
-  id: string
+  id?: string
   name: string
-  currentMembers: number
-  maxMembers: number
-  tourMates: string[]
-  region: string
-  createdAt: Date
-  createdBy: string
+  currentMembers?: number
+  maxMembers?: number
+  tourMates?: string[]
+  region?: string
+  createdAt?: Date
+  createdBy?: string
   // Weekend getaway specific fields
   groupType?: "weekend-getaway"
   groupNumber?: number // 1 or 2 for monthly groups
@@ -77,10 +77,41 @@ interface Assistant {
   bio: string
 }
 
+interface MessageOptions {
+  packages?: PackageOption[]
+  assistants?: Assistant[]
+  regions?: RegionOption[]
+  places?: PlaceOption[]
+  groupOptions?: GroupOption[]
+  multiSelect?: boolean
+  maxSelections?: number
+  html?: string
+}
+
 type CustomerData = Partial<UserData>
 
+interface BookingRequestData {
+  user?: {
+    name?: string
+    email?: string
+    phone?: string
+  }
+  package?: PackageOption
+  region?: string
+  places?: string[]
+  itinerary?: string
+  workplaceAddress?: string
+  groupType?: string
+  groupMembers?: string
+  selectedGroup?: GroupOption
+  assistant?: Assistant
+  whatsappMessage?: string
+  whatsappUrl?: string
+  timestamp?: string
+}
+
 // Helper to save full booking request to Firestore
-async function saveBookingRequestToFirestore(data: any) {
+async function saveBookingRequestToFirestore(data: BookingRequestData) {
   try {
     // Remove undefined fields
     const cleanData = Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== undefined))
@@ -103,8 +134,28 @@ const ChatBot = () => {
   const [selectedPlaces, setSelectedPlaces] = useState<string[]>([])
   const [validationError, setValidationError] = useState<string>("")
   const [rateLimiter] = useState(() => new RateLimiter(10, 60000)) // 10 attempts per minute
-  const [weekendGroups, setWeekendGroups] = useState<any[]>([])
+  const [weekendGroups, setWeekendGroups] = useState<GroupOption[]>([])
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  // Generate unique message IDs
+  const generateMessageId = () => {
+    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+  }
+
+  const addBotMessage = useCallback((text: string, options?: MessageOptions) => {
+    setIsTyping(true)
+    setTimeout(() => {
+      setIsTyping(false)
+      const newMessage: Message = {
+        id: generateMessageId(),
+        text,
+        isUser: false,
+        timestamp: new Date(),
+        ...options,
+      }
+      setMessages((prev) => [...prev, newMessage])
+    }, 1200)
+  }, [])
 
   // Initialize chat on component mount
   useEffect(() => {
@@ -126,12 +177,7 @@ const ChatBot = () => {
     }, 100)
 
     return () => clearTimeout(timer)
-  }, [])
-
-  // Generate unique message IDs
-  const generateMessageId = () => {
-    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-  }
+  }, [addBotMessage])
 
   // Package options as specified
   const packages: PackageOption[] = [
@@ -153,7 +199,7 @@ const ChatBot = () => {
     {
       id: "weekend-getaway",
       name: "Weekend Getaway (family and friends)",
-      price: "₦10,000/person",
+      price: "",
     },
   ]
 
@@ -333,21 +379,6 @@ const ChatBot = () => {
   useEffect(() => {
     scrollToBottom()
   }, [messages])
-
-  const addBotMessage = (text: string, options?: any) => {
-    setIsTyping(true)
-    setTimeout(() => {
-      setIsTyping(false)
-      const newMessage: Message = {
-        id: generateMessageId(),
-        text,
-        isUser: false,
-        timestamp: new Date(),
-        ...options,
-      }
-      setMessages((prev) => [...prev, newMessage])
-    }, 1200)
-  }
 
   const addUserMessage = (text: string) => {
     const newMessage: Message = {
@@ -538,11 +569,6 @@ const ChatBot = () => {
         addBotMessage(`Awesome, ${customerData.name}! Here are our pre-launch packages:`, {
           packages,
         })
-        setTimeout(() => {
-          addBotMessage(
-            "📌 Note: Entry/access fees to any chosen locations are not included in the package price. Please select a package to continue:",
-          )
-        }, 2000)
         setCurrentStep("package-selection")
       } catch (error) {
         console.error("Error updating user:", error)
@@ -689,7 +715,7 @@ const ChatBot = () => {
     } else if (packageOption.id === "weekend-getaway") {
       setTimeout(() => {
         addBotMessage(
-          "Weekend Getaway costs ₦10,000/person. Two batches are hosted monthly, with outings on the last Saturday. Let me check available groups for you...",
+          "Two batches are hosted monthly….checking for available groups for you",
         )
         setCurrentStep("getaway-group-selection")
         handleGetawayGroupSelection()
@@ -767,7 +793,7 @@ const ChatBot = () => {
     }, 1500)
   }
 
-  const handleGroupTypeSelect = (groupType: { id: string; name: string }) => {
+  const handleGroupTypeSelect = (groupType: { id?: string; name: string }) => {
     console.log("Group type selected:", groupType.id, groupType.name)
     addUserMessage(groupType.name)
     setCustomerData((prev) => ({ ...prev, groupType: groupType.id }))
@@ -1316,9 +1342,11 @@ const ChatBot = () => {
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <h4 className="font-semibold text-primary text-sm break-words">{pkg.name}</h4>
-                            <Badge variant="secondary" className="text-xs whitespace-nowrap self-start sm:self-center">
-                              {pkg.price}
-                            </Badge>
+                            {pkg.price && (
+                              <Badge variant="secondary" className="text-xs whitespace-nowrap self-start sm:self-center">
+                                {pkg.price}
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       ))}

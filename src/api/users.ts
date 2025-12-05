@@ -32,14 +32,18 @@ export interface UserData {
   groupType?: string;
   groupMembers?: string;
   selectedGroup?: {
-    id: string;
+    id?: string;
     name: string;
-    currentMembers: number;
-    maxMembers: number;
-    tourMates: string[];
-    region: string;
-    createdAt: Date;
-    createdBy: string;
+    currentMembers?: number;
+    maxMembers?: number;
+    tourMates?: string[];
+    region?: string;
+    createdAt?: Date;
+    createdBy?: string;
+    groupType?: "weekend-getaway";
+    groupNumber?: number;
+    month?: string;
+    isActive?: boolean;
   };
   createdAt?: any;
   updatedAt?: any;
